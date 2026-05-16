@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Scout AI — Smart Job Dashboard</title>
+  <meta name="description" content="AI-powered job hunting dashboard scanning Internships, Job Offers, and Freelance gigs in Tamil Nadu and beyond." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">JS</div>
+        <div class="logo-text">
+          <h1>Job Scout <span style="color:var(--accent)">AI</span></h1>
+          <span>Smart Job Intelligence</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Dashboard</div>
+        <a class="nav-item active" id="nav-dashboard" onclick="navigateTo('dashboard')">
+          <span class="nav-icon">📊</span> Overview
+        </a>
+
+        <div class="nav-label">Categories</div>
+        <a class="nav-item" id="nav-intern" onclick="navigateTo('internship')">
+          <span class="nav-icon">🎓</span> Internships
+          <span class="nav-badge" id="sidebarBadgeIntern">0</span>
+        </a>
+        <a class="nav-item" id="nav-job" onclick="navigateTo('job')">
+          <span class="nav-icon">💼</span> Job Offers
+          <span class="nav-badge" id="sidebarBadgeJob">0</span>
+        </a>
+        <a class="nav-item" id="nav-freelance" onclick="navigateTo('freelance')">
+          <span class="nav-icon">🎨</span> Freelance
+          <span class="nav-badge" id="sidebarBadgeFreelance">0</span>
+        </a>
+
+        <div class="nav-label">Quick Filters</div>
+        <a class="nav-item" onclick="quickFilter('priority')">
+          <span class="nav-icon">🔥</span> High Priority
+        </a>
+        <a class="nav-item" onclick="quickFilter('tn')">
+          <span class="nav-icon">📍</span> Tamil Nadu Only
+        </a>
+      </nav>
+
+      <div class="sidebar-profile">
+        <div class="profile-card">
+          <div class="profile-avatar">V</div>
+          <div class="profile-info">
+            <strong>Varun</strong>
+            <span>Fresher · Full Stack</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="scan-indicator" id="scanStatus">
+            <span class="scan-dot" id="statusDot"></span>
+            <span id="statusText">Checking…</span>
+          </div>
+          <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+            <span id="themeIcon">☀️</span>
+          </button>
+          <button class="btn-primary" id="scanBtn" onclick="triggerScan()">
+            <span id="scanBtnIcon">🔍</span> Scan Now
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="content-area">
+        <!-- Stats -->
+        <section class="stats-grid" id="statsGrid">
+          <div class="stat-card highlight" id="statHighPriority">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-value" style="color:var(--gold)">—</div>
+            <div class="stat-label">High Priority</div>
+          </div>
+          <div class="stat-card highlight" id="statTopMatch">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value">—</div>
+            <div class="stat-label">Strong Matches</div>
+          </div>
+          <div class="stat-card" id="statTNIntern">
+            <div class="stat-icon">🏙️</div>
+            <div class="stat-value">—</div>
+            <div class="stat-label">TN Internships</div>
+          </div>
+          <div class="stat-card" id="statTNJob">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">—</div>
+            <div class="stat-label">TN Jobs</div>
+          </div>
+          <div class="stat-card" id="statTotalIntern">
+            <div class="stat-icon">🎓</div>
+            <div class="stat-value">—</div>
+            <div class="stat-label">Total Internships</div>
+          </div>
+          <div class="stat-card" id="statTotalJob">
+            <div class="stat-icon">💼</div>
+            <div class="stat-value">—</div>
+            <div class="stat-label">Total Jobs</div>
+          </div>
+          <div class="stat-card freelance-stat" id="statTotalFreelance">
+            <div class="stat-icon">🎨</div>
+            <div class="stat-value" style="color:var(--violet)">—</div>
+            <div class="stat-label">Freelance Gigs</div>
+          </div>
+          <div class="stat-card" id="statApplied">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" style="color:var(--teal)">—</div>
+            <div class="stat-label">Applied</div>
+          </div>
+          <div class="stat-card" id="statLastUpdated">
+            <div class="stat-icon">🕐</div>
+            <div class="stat-value" style="font-size:14px">—</div>
+            <div class="stat-label">Last Updated</div>
+          </div>
+        </section>
+
+        <!-- Toolbar -->
+        <section class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔎</span>
+            <input type="text" id="searchInput" placeholder="Search jobs, companies, skills…" oninput="applyFilters()" />
+          </div>
+          <div class="filter-row">
+            <select id="filterCategory" onchange="applyFilters()">
+              <option value="">All Categories</option>
+              <option value="internship">🎓 Internship</option>
+              <option value="job">💼 Job Offer</option>
+              <option value="freelance">🎨 Freelance</option>
+            </select>
+            <select id="filterLocation" onchange="applyFilters()">
+              <option value="">All Locations</option>
+              <option value="Tamil Nadu">📍 Tamil Nadu</option>
+              <option value="Remote">🌐 Remote</option>
+              <option value="Nearby">📌 Nearby</option>
+              <option value="Other">🗺️ Other</option>
+            </select>
+            <select id="filterMatch" onchange="applyFilters()">
+              <option value="">All Matches</option>
+              <option value="Apply Immediately">🚀 Apply Immediately</option>
+              <option value="Strong Match">⭐ Strong Match</option>
+              <option value="Moderate Match">👍 Moderate</option>
+              <option value="Low Match">🔸 Low Match</option>
+            </select>
+            <select id="filterComp" onchange="applyFilters()">
+              <option value="">All Compensation</option>
+              <option value="High">💰 High</option>
+              <option value="Medium">💵 Medium</option>
+              <option value="Low">💸 Low</option>
+              <option value="Not Disclosed">❓ Not Disclosed</option>
+            </select>
+            <select id="filterStatus" onchange="applyFilters()">
+              <option value="">All Status</option>
+              <option value="Not Applied">Not Applied</option>
+              <option value="Applied">✅ Applied</option>
+              <option value="Interview">🎤 Interview</option>
+              <option value="Rejected">❌ Rejected</option>
+              <option value="Offer">🎉 Offer</option>
+            </select>
+            <label class="toggle-chip">
+              <input type="checkbox" id="filterPriority" onchange="applyFilters()" />
+              <span>🔥 Priority Only</span>
+            </label>
+          </div>
+          <div class="filter-row freelance-filters" id="freelanceFilters">
+            <select id="filterFreelanceCat" onchange="applyFilters()">
+              <option value="">All Types</option>
+              <option value="Design">🎨 Design</option>
+              <option value="Development">💻 Development</option>
+              <option value="Mixed">🔀 Mixed</option>
+            </select>
+            <select id="filterBudget" onchange="applyFilters()">
+              <option value="">All Budgets</option>
+              <option value="High">💎 High</option>
+              <option value="Medium">💰 Medium</option>
+              <option value="Low">💸 Low</option>
+            </select>
+            <select id="filterProjectType" onchange="applyFilters()">
+              <option value="">All Durations</option>
+              <option value="One-time">⚡ One-time</option>
+              <option value="Long-term">🔄 Long-term</option>
+            </select>
+            <select id="filterSkill" onchange="applyFilters()">
+              <option value="">All Skills</option>
+              <option value="React">React</option>
+              <option value="Next.js">Next.js</option>
+              <option value="Node.js">Node.js</option>
+              <option value="Figma">Figma</option>
+              <option value="Photoshop">Photoshop</option>
+              <option value="Illustrator">Illustrator</option>
+              <option value="Canva">Canva</option>
+              <option value="WordPress">WordPress</option>
+              <option value="Tailwind">Tailwind</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="TypeScript">TypeScript</option>
+              <option value="MongoDB">MongoDB</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tab active" id="tab-intern" onclick="switchTab('internship')">
+            🎓 Internships <span class="tab-badge" id="badgeIntern">0</span>
+          </button>
+          <button class="tab" id="tab-job" onclick="switchTab('job')">
+            💼 Jobs <span class="tab-badge" id="badgeJob">0</span>
+          </button>
+          <button class="tab tab-freelance" id="tab-freelance" onclick="switchTab('freelance')">
+            🎨 Freelance <span class="tab-badge" id="badgeFreelance">0</span>
+          </button>
+        </div>
+
+        <!-- Panels -->
+        <div id="panelInternship" class="panel active">
+          <div class="panel-header">
+            <h2>Internships</h2>
+            <span class="panel-desc">Ranked by AI match · Tamil Nadu priority</span>
+          </div>
+          <div class="job-grid" id="internGrid">
+            <div class="loading-state"><div class="spinner"></div><p>Loading…</p></div>
+          </div>
+        </div>
+        <div id="panelJob" class="panel">
+          <div class="panel-header">
+            <h2>Job Offers</h2>
+            <span class="panel-desc">Entry-level roles ranked by AI match</span>
+          </div>
+          <div class="job-grid" id="jobGrid">
+            <div class="loading-state"><div class="spinner"></div><p>Loading…</p></div>
+          </div>
+        </div>
+        <div id="panelFreelance" class="panel">
+          <div class="panel-header">
+            <h2>Freelance Gigs</h2>
+            <span class="panel-desc">Design & dev opportunities · Budget-ranked</span>
+          </div>
+          <div class="job-grid" id="freelanceGrid">
+            <div class="loading-state"><div class="spinner"></div><p>Loading…</p></div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+          <p>⚡ Job Scout AI · AI-Matched · Auto-refreshes every 4 hours</p>
+          <p class="sub">Sources: Internshala · LinkedIn · Indeed · Wellfound · Upwork · Fiverr · Freelancer</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="assistModal" onclick="closeAssistModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeAssistModalForce()">✕</button>
+      <div class="modal-header">
+        <div class="modal-title" id="assistTitle">Application Package</div>
+        <div class="modal-subtitle" id="assistSubtitle"></div>
+      </div>
+      <div class="modal-tabs">
+        <button class="mtab active" onclick="switchModalTab('resume', this)">📄 Resume Bullets</button>
+        <button class="mtab" onclick="switchModalTab('cover', this)">✉️ <span id="modalCoverLabel">Cover Letter</span></button>
+        <button class="mtab" onclick="switchModalTab('email', this)">📧 <span id="modalEmailLabel">Email Pitch</span></button>
+        <button class="mtab" id="modalPortfolioTab" style="display:none" onclick="switchModalTab('portfolio', this)">🎨 Portfolio Pitch</button>
+      </div>
+      <div class="modal-content" id="assistContent">
+        <div class="loading-state"><div class="spinner"></div><p>Generating…</p></div>
+      </div>
+      <button class="btn-primary" id="copyBtn" onclick="copyContent()" style="align-self:flex-end">📋 Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

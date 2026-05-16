@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Scout AI Dashboard — Tamil Nadu Job Hunter</title>
+  <meta name="description" content="AI-powered dashboard for finding internships and jobs in Tamil Nadu." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="workspace container">
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="sidebar-brand">
+        <span class="logo-icon">✦</span>
+        <div>
+          <div class="logo-title">Job Scout AI</div>
+          <div class="logo-sub">Minimal Command Center</div>
+        </div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-label">Mode</div>
+        <div class="sidebar-chip">Discovery</div>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-label">Status</div>
+        <div class="scan-status" id="scanStatus">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Checking…</span>
+        </div>
+      </div>
+      <a href="landing.html" class="sidebar-link">Back to Home</a>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-inner">
+          <div class="header-copy">
+            <h1>Find high-quality roles with focus.</h1>
+            <p>Clean AI-first workspace for internships and entry-level jobs.</p>
+          </div>
+          <button class="btn btn-scan" id="scanBtn" onclick="triggerScan()">
+            <span id="scanBtnIcon">🔍</span> Scan Now
+          </button>
+        </div>
+      </header>
+
+      <section class="ai-compose" aria-label="Ask input">
+        <textarea placeholder="Ask anything..."></textarea>
+        <button class="send-btn" type="button" aria-label="Send">➤</button>
+      </section>
+
+      <section class="stats-bar">
+        <div class="stat-card highlight" id="statHighPriority">
+          <div class="stat-value" style="color:var(--gold)">—</div>
+          <div class="stat-label">High Priority</div>
+        </div>
+        <div class="stat-card highlight" id="statTopMatch">
+          <div class="stat-value">—</div>
+          <div class="stat-label">Strong Matches</div>
+        </div>
+        <div class="stat-card" id="statTNIntern">
+          <div class="stat-value">—</div>
+          <div class="stat-label">Tamil Nadu</div>
+        </div>
+        <div class="stat-card" id="statTNJob">
+          <div class="stat-value">—</div>
+          <div class="stat-label">Jobs</div>
+        </div>
+        <div class="stat-card" id="statTotalIntern">
+          <div class="stat-value">—</div>
+          <div class="stat-label">Internships</div>
+        </div>
+        <div class="stat-card" id="statTotalJob">
+          <div class="stat-value">—</div>
+          <div class="stat-label">Offers</div>
+        </div>
+        <div class="stat-card" id="statApplied">
+          <div class="stat-value" style="color:var(--accent3)">—</div>
+          <div class="stat-label">Applied</div>
+        </div>
+        <div class="stat-card" id="statLastUpdated">
+          <div class="stat-value" style="font-size:0.95rem">—</div>
+          <div class="stat-label">Updated</div>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="search-box">
+          <span class="search-icon">🔎</span>
+          <input type="text" id="searchInput" placeholder="Search role, company, skill..." oninput="applyFilters()" />
+        </div>
+        <div class="filter-group">
+          <select id="filterLocation" onchange="applyFilters()">
+            <option value="">All Locations</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Remote">Remote</option>
+            <option value="Nearby">Nearby</option>
+          </select>
+          <select id="filterMatch" onchange="applyFilters()">
+            <option value="">All Matches</option>
+            <option value="Apply Immediately">Apply Now</option>
+            <option value="Strong Match">Strong</option>
+            <option value="Moderate Match">Good</option>
+          </select>
+          <select id="filterComp" onchange="applyFilters()">
+            <option value="">All Pay</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="filterStatus" onchange="applyFilters()">
+            <option value="">All Status</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+          </select>
+          <label class="priority-toggle">
+            <input type="checkbox" id="filterPriority" onchange="applyFilters()" />
+            <span>Priority</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="tabs">
+        <button class="tab active" id="tab-intern" onclick="switchTab('internship')">
+          Internships <span class="tab-badge" id="badgeIntern">0</span>
+        </button>
+        <button class="tab" id="tab-job" onclick="switchTab('job')">
+          Jobs <span class="tab-badge" id="badgeJob">0</span>
+        </button>
+      </div>
+
+      <main>
+        <div id="panelInternship" class="panel active">
+          <div class="panel-header">
+            <h2>Internships</h2>
+            <span class="panel-desc">Ranked by AI match score</span>
+          </div>
+          <div class="job-grid" id="internGrid">
+            <div class="loading-state"><div class="spinner"></div><p>Loading...</p></div>
+          </div>
+        </div>
+        <div id="panelJob" class="panel">
+          <div class="panel-header">
+            <h2>Job Offers</h2>
+            <span class="panel-desc">Entry-level and fresher roles</span>
+          </div>
+          <div class="job-grid" id="jobGrid">
+            <div class="loading-state"><div class="spinner"></div><p>Loading...</p></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Application Assist Modal -->
+  <div class="modal-overlay" id="assistModal" onclick="closeAssistModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeAssistModalForce()">✕</button>
+      <div class="modal-header">
+        <div class="modal-title" id="assistTitle">Application Package</div>
+        <div class="modal-subtitle" id="assistSubtitle"></div>
+      </div>
+      <div class="modal-tabs">
+        <button class="mtab active" onclick="switchModalTab('resume', this)">📄 Resume</button>
+        <button class="mtab" onclick="switchModalTab('cover', this)">✉️ Cover Letter</button>
+        <button class="mtab" onclick="switchModalTab('email', this)">📧 Pitch</button>
+      </div>
+      <div class="modal-content" id="assistContent"></div>
+      <button class="btn btn-copy" id="copyBtn" onclick="copyContent()">📋 Copy</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Job Scout AI · AI-Powered Job Hunter for Tamil Nadu</p>
+  </footer>
+
+  <script src="app-enhanced.js"></script>
+</body>
+</html>
